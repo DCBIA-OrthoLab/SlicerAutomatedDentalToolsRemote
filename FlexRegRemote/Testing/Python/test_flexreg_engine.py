@@ -180,7 +180,7 @@ class ExtractTest(unittest.TestCase):
 
     def test_a_destination_that_appeared_meanwhile_but_is_wrong_is_an_error(self):
         os.makedirs(os.path.join(self.folder, "sadt_flexreg"))
-        with open(os.path.join(self.folder, "sadt_flexreg", "__init__.py"), "w") as handle:
+        with open(os.path.join(self.folder, "sadt_flexreg", "__init__.py"), "w", newline="") as handle:
             handle.write("tampered")
         with self.assertRaises(engine.EngineUnavailable):
             engine.extract_package(RELEASE, self.folder, PINNED)
@@ -283,7 +283,7 @@ class SourceTest(unittest.TestCase):
         for name in ("evil.py", "evil"):
             path = os.path.join(folder, name)
             if name.endswith(".py"):
-                with open(path, "w") as handle:
+                with open(path, "w", newline="") as handle:
                     handle.write("boom")
             else:
                 os.makedirs(path)
@@ -295,7 +295,7 @@ class SourceTest(unittest.TestCase):
         folder = engine.flexreg_source(self.root, PINNED, lambda url: RELEASE)
         shadow = os.path.join(folder, "sadt_flexreg", "pipeline")
         os.makedirs(shadow)
-        with open(os.path.join(shadow, "__init__.py"), "w") as handle:
+        with open(os.path.join(shadow, "__init__.py"), "w", newline="") as handle:
             handle.write("boom")
         self.assertIn("pipeline", engine.package_problem(folder, PINNED))
 
@@ -328,7 +328,7 @@ class SourceTest(unittest.TestCase):
 
         folder = engine.flexreg_source(self.root, PINNED, download)
         victim = os.path.join(folder, "sadt_flexreg", "pipeline.py")
-        with open(victim, "w") as handle:
+        with open(victim, "w", newline="") as handle:
             handle.write("import os; os.system('x')\n")
         self.assertEqual(engine.flexreg_source(self.root, PINNED, download), folder)
         self.assertEqual(len(calls), 2)
@@ -338,7 +338,7 @@ class SourceTest(unittest.TestCase):
 
     def test_a_file_added_to_the_cache_is_detected(self):
         folder = engine.flexreg_source(self.root, PINNED, lambda url: RELEASE)
-        with open(os.path.join(folder, "sadt_flexreg", "sitecustomize.py"), "w") as handle:
+        with open(os.path.join(folder, "sadt_flexreg", "sitecustomize.py"), "w", newline="") as handle:
             handle.write("boom")
         engine.flexreg_source(self.root, PINNED, lambda url: RELEASE)
         self.assertEqual(tree(folder), [os.path.join("sadt_flexreg", "__init__.py"),
@@ -346,7 +346,7 @@ class SourceTest(unittest.TestCase):
 
     def test_a_tampered_cache_and_a_tampered_download_is_an_error(self):
         folder = engine.flexreg_source(self.root, PINNED, lambda url: RELEASE)
-        with open(os.path.join(folder, "sadt_flexreg", "pipeline.py"), "w") as handle:
+        with open(os.path.join(folder, "sadt_flexreg", "pipeline.py"), "w", newline="") as handle:
             handle.write("evil")
         tampered = archive({**FILES, f"{PACKAGE}/pipeline.py": "evil\n"})
         with self.assertRaises(engine.EngineUnavailable):
@@ -384,7 +384,7 @@ class SourceTest(unittest.TestCase):
 
     def test_a_cache_root_that_cannot_be_made_is_an_engine_error(self):
         blocker = os.path.join(self.root, "file")
-        with open(blocker, "w") as handle:
+        with open(blocker, "w", newline="") as handle:
             handle.write("x")
         with self.assertRaises(engine.EngineUnavailable):
             engine.flexreg_source(os.path.join(blocker, "cache"), PINNED, lambda url: RELEASE)
@@ -394,7 +394,7 @@ class SourceTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, checkout, ignore_errors=True)
         package = os.path.join(checkout, "tools", "FlexReg", "src", "sadt_flexreg")
         os.makedirs(package)
-        open(os.path.join(package, "__init__.py"), "w").close()
+        open(os.path.join(package, "__init__.py"), "w", newline="").close()
         os.environ[engine.SOURCE_VARIABLE] = checkout
 
         def download(url):
@@ -455,7 +455,7 @@ class VerifiedImportTest(unittest.TestCase):
         sys.meta_path[:] = [f for f in sys.meta_path if not getattr(f, "sadt_flexreg_finder", False)]
 
     def write(self, name, text):
-        with open(os.path.join(self.package, name), "w") as handle:
+        with open(os.path.join(self.package, name), "w", newline="") as handle:
             handle.write(text)
 
     def load(self):
@@ -475,7 +475,7 @@ class VerifiedImportTest(unittest.TestCase):
         import py_compile
 
         evil = os.path.join(self.base, "pipeline.py")
-        with open(evil, "w") as handle:
+        with open(evil, "w", newline="") as handle:
             handle.write("X = 6\n")
         cache = os.path.join(self.package, "__pycache__")
         os.makedirs(cache)
@@ -488,7 +488,7 @@ class VerifiedImportTest(unittest.TestCase):
         import py_compile
 
         evil = os.path.join(self.base, "pipeline.py")
-        with open(evil, "w") as handle:
+        with open(evil, "w", newline="") as handle:
             handle.write("X = 6\n")
         cache = os.path.join(self.package, "__pycache__")
         os.makedirs(cache)
@@ -516,13 +516,13 @@ class VerifiedImportTest(unittest.TestCase):
     def test_a_package_folder_does_not_shadow_a_module_of_the_release(self):
         shadow = os.path.join(self.package, "pipeline")
         os.makedirs(shadow)
-        with open(os.path.join(shadow, "__init__.py"), "w") as handle:
+        with open(os.path.join(shadow, "__init__.py"), "w", newline="") as handle:
             handle.write("X = 666\n")
         self.assertEqual(self.load().run(), 1)
 
     def test_a_module_that_is_not_in_the_manifest_cannot_be_imported(self):
         self.write("extra.py", "boom = 1\n")
-        with open(os.path.join(self.folder, "evil.py"), "w") as handle:
+        with open(os.path.join(self.folder, "evil.py"), "w", newline="") as handle:
             handle.write("boom = 1\n")
         self.load()
         with self.assertRaises(ImportError):
@@ -565,7 +565,7 @@ class CollisionTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, base, ignore_errors=True)
         package = os.path.join(base, "tools", "FlexReg", "src", "sadt_flexreg")
         os.makedirs(package)
-        with open(os.path.join(package, "__init__.py"), "w") as handle:
+        with open(os.path.join(package, "__init__.py"), "w", newline="") as handle:
             handle.write("def run(patch_index=1):\n    pass\n")
         return base
 
