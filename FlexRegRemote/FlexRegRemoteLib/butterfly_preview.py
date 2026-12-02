@@ -16,13 +16,9 @@ point-in-polygon test instead of a flood fill on the mesh.
 
 import numpy as np
 import vtk
-
-# The array a labelled arch is expected to carry; anything single-component
-# stands in when it is absent.
-LABEL_PREFERENCE = 'Universal_ID'
 from vtk.util.numpy_support import vtk_to_numpy
 
-from .orientation import orientation_matrix
+from FlexRegRemoteLib.orientation import orientation_matrix
 
 # Canonical frame and band width used by FlexReg_Method.make_butterfly
 ORIENT_TARGET = [[-0.5, -0.5, 0], [0, 0, 0], [0.5, -0.5, 0]]
@@ -75,7 +71,9 @@ def _points_in_polygon(points, polygon):
     try:
         from matplotlib.path import Path
         return Path(polygon).contains_points(points)
-    except Exception:
+    except ImportError:
+        # matplotlib is a speed-up, not a dependency: the numpy version
+        # below does the same computation.
         pass
 
     x = points[:, 0][:, None]
@@ -133,28 +131,13 @@ class ButterflyPreview:
             self.error = 'no surface loaded'
             return False
 
-        # Universal_ID by preference, then whatever labels the mesh does carry.
-        # The server's engine already picks the array this way, and hardcoding
-        # one name here made the preview stricter than the run it previews:
-        # Crown_Seg writes `PredictedID`, so a mesh it had just labelled was
-        # refused by the panel and accepted by the server.
-        ids = None
-        point_data = polydata.GetPointData()
-        for index in range(point_data.GetNumberOfArrays()):
-            name = point_data.GetArrayName(index)
-            if name == LABEL_PREFERENCE:
-                ids = point_data.GetArray(name)
-                break
-            if ids is None and point_data.GetArray(name).GetNumberOfComponents() == 1:
-                ids = point_data.GetArray(name)
+        ids = polydata.GetPointData().GetArray('Universal_ID')
         if ids is None:
-            self.error = 'the scan carries no per-point tooth labels'
+            self.error = 'the scan has no Universal_ID segmentation'
             return False
-        self.label_array = ids.GetName()
 
         try:
-            matrix = orientation_matrix(polydata, ORIENT_TARGET, ORIENT_TEETH,
-                                        label_array=self.label_array)
+            matrix = orientation_matrix(polydata, ORIENT_TARGET, ORIENT_TEETH)
         except Exception as error:
             self.error = str(error)
             return False
