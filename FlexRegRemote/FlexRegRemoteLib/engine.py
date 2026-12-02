@@ -24,7 +24,7 @@ TOOL = "FlexReg"
 # The SADT-VISOR tools release whose FlexReg code this panel runs. It needs a
 # FlexReg without torch, with `patch_index`, the `Curve` mode and `also_move`:
 # an older release is refused by flexreg_engine with a message saying so.
-TOOLS_VERSION = "2026.12.01-1"
+TOOLS_VERSION = "2026.12.02-1"
 
 REPOSITORY = "DCBIA-OrthoLab/SADT-VISOR"
 ARCHIVE_URL = "https://codeload.github.com/{repo}/tar.gz/refs/tags/tools-{version}"
