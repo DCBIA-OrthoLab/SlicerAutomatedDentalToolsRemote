@@ -3,10 +3,12 @@ set(MODULE_NAME FlexRegRemote)
 
 #-----------------------------------------------------------------------------
 
-# The panel is the classic FlexReg one, generated from Automated Dental Tools'
+# The panel is the classic FlexReg one (its .ui renamed FlexRegRemote.ui: the
+# classic module installs a FlexReg.ui of its own), generated from Automated Dental Tools'
 # Visor/FlexRegVisor (see the header of FlexRegRemote.py). The patch, the curve
 # and the registration run on this machine with the FlexReg tool's own code
-# (FlexRegRemoteLib/engine.py downloads it from the pinned SADT-VISOR release):
+# (FlexRegRemoteLib/engine.py downloads it from the pinned SADT-VISOR release, by commit, and checks
+# every file against release_manifest.py):
 # numpy and vtk, about a second, where a server would cost an upload of the
 # scan and a download of the mesh per Update. Only the segmentation (Crown_Seg)
 # and the mucogingival landmarks (ALI_IOS) go to the server.
@@ -16,7 +18,7 @@ set(FOLDER_LIBRARY FlexRegRemoteLib)
 
 set(MODULE_PYTHON_RESOURCES
   Resources/Icons/${MODULE_NAME}.png
-  Resources/UI/FlexReg.ui
+  Resources/UI/${MODULE_NAME}.ui
   )
 
 set(MODULE_PYTHON_SCRIPTS
@@ -25,10 +27,15 @@ set(MODULE_PYTHON_SCRIPTS
   FlexRegRemoteLib/butterfly_preview.py
   FlexRegRemoteLib/engine.py
   FlexRegRemoteLib/labels.py
+  FlexRegRemoteLib/loading.py
   FlexRegRemoteLib/mgl_patch.py
   FlexRegRemoteLib/orientation.py
+  FlexRegRemoteLib/release_manifest.py
+  FlexRegRemoteLib/results.py
+  FlexRegRemoteLib/surfaces.py
   FlexRegRemoteLib/transform.py
   FlexRegRemoteLib/util.py
+  FlexRegRemoteLib/verified_import.py
 )
 
 #-----------------------------------------------------------------------------
