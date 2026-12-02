@@ -49,8 +49,11 @@ def cache_root():
 
 
 def _download(url, timeout=60.0):
+    if not url.startswith("https://"):
+        raise EngineUnavailable(f"Refusing to download FlexReg from {url}: only https is used.")
     request = urllib.request.Request(url, headers={"User-Agent": "sadt-slicer-client"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    # Called only with ARCHIVE_URL, a fixed https URL, and https is checked above.
+    with urllib.request.urlopen(request, timeout=timeout) as response:  # nosec B310
         return response.read()
 
 
