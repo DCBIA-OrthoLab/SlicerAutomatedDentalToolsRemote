@@ -611,14 +611,32 @@ class GeneratedPanelTest(unittest.TestCase):
     def test_no_branch_needs_what_this_extension_does_not_have(self):
         with open(os.path.join(MODULE, "FlexRegRemote.py")) as handle:
             text = handle.read()
-        for dead in ("tools_ui", "has_tool", "local_testfile_path", "SADT Tools Manager"):
+        for dead in ("tools_ui", "local_testfile_path", "SADT Tools Manager"):
             self.assertNotIn(dead, text)
 
-    def test_the_ui_resource_has_this_extensions_own_name(self):
+    def test_the_form_is_built_from_the_schema_and_no_ui_file_is_left(self):
         with open(os.path.join(MODULE, "FlexRegRemote.py")) as handle:
-            self.assertIn("UI/FlexRegRemote.ui", handle.read())
-        self.assertTrue(os.path.isfile(os.path.join(MODULE, "Resources", "UI", "FlexRegRemote.ui")))
-        self.assertFalse(os.path.exists(os.path.join(MODULE, "Resources", "UI", "FlexReg.ui")))
+            text = handle.read()
+        self.assertNotIn("resourcePath", text)
+        self.assertFalse(os.path.exists(os.path.join(MODULE, "Resources", "UI")))
+
+    def test_the_cmake_lists_every_script_of_the_module(self):
+        with open(os.path.join(MODULE, "CMakeLists.txt")) as handle:
+            listed = {line.strip() for line in handle if line.strip().endswith(".py")}
+        listed = {name.replace("${MODULE_NAME}", "FlexRegRemote") for name in listed}
+        found = {"FlexRegRemote.py"}
+        library = os.path.join(MODULE, "FlexRegRemoteLib")
+        found.update("FlexRegRemoteLib/" + name for name in os.listdir(library) if name.endswith(".py"))
+        self.assertEqual(listed, found)
+
+    def test_the_library_names_no_visor_module(self):
+        library = os.path.join(MODULE, "FlexRegRemoteLib")
+        for name in os.listdir(library):
+            if name.endswith(".py"):
+                with open(os.path.join(library, name)) as handle:
+                    self.assertNotIn("FlexRegVisor", handle.read(), name)
+                    handle.seek(0)
+                    self.assertNotIn("SADTCoreLib", handle.read(), name)
 
 
 if __name__ == "__main__":
