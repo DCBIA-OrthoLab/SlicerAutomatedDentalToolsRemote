@@ -3,9 +3,9 @@ set(MODULE_NAME FlexRegRemote)
 
 #-----------------------------------------------------------------------------
 
-# The panel is the classic FlexReg one (its .ui renamed FlexRegRemote.ui: the
-# classic module installs a FlexReg.ui of its own), generated from Automated Dental Tools'
-# Visor/FlexRegVisor (see the header of FlexRegRemote.py). The patch, the curve
+# The panel is the standard form of every module, built from the FlexReg tool's
+# schema (no .ui), generated from Automated Dental Tools' Visor/FlexRegVisor
+# (see the header of FlexRegRemote.py). The patch, the curve
 # and the registration run on this machine with the FlexReg tool's own code
 # (FlexRegRemoteLib/engine.py downloads it from the pinned SADT-VISOR release, by commit, and checks
 # every file against release_manifest.py):
@@ -18,13 +18,13 @@ set(FOLDER_LIBRARY FlexRegRemoteLib)
 
 set(MODULE_PYTHON_RESOURCES
   Resources/Icons/${MODULE_NAME}.png
-  Resources/UI/${MODULE_NAME}.ui
   )
 
 set(MODULE_PYTHON_SCRIPTS
   ${MODULE_NAME}.py
   FlexRegRemoteLib/__init__.py
   FlexRegRemoteLib/butterfly_preview.py
+  FlexRegRemoteLib/client.py
   FlexRegRemoteLib/engine.py
   FlexRegRemoteLib/labels.py
   FlexRegRemoteLib/loading.py
@@ -32,6 +32,8 @@ set(MODULE_PYTHON_SCRIPTS
   FlexRegRemoteLib/orientation.py
   FlexRegRemoteLib/release_manifest.py
   FlexRegRemoteLib/results.py
+  FlexRegRemoteLib/schema.py
+  FlexRegRemoteLib/steps.py
   FlexRegRemoteLib/surfaces.py
   FlexRegRemoteLib/transform.py
   FlexRegRemoteLib/util.py
