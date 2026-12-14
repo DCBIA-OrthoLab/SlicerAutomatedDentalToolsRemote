@@ -9,9 +9,9 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Nightly, since Preview changes under the extension without any commit here.
+  # Weekly, since Preview changes under the extension without any commit here.
   schedule:
-    - cron: "23 5 * * *"
+    - cron: "23 5 * * 1"
 
 permissions:
   contents: read
@@ -24,6 +24,10 @@ jobs:
   smoke:
     name: ${{ matrix.os }} / ${{ matrix.slicer }}
     runs-on: ${{ matrix.os }}
+    # Preview is not allowed to fail a push or a pull request: its package is
+    # replaced upstream at any time and the download sometimes does not match
+    # its checksum. The weekly run still fails, which is what it is there for.
+    continue-on-error: ${{ matrix.slicer == 'nightly' && github.event_name != 'schedule' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
